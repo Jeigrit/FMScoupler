@@ -89,6 +89,12 @@ module full_coupler_mod
 
   use iso_fortran_env
 
+! wjj: added (2026-10-15), PDAF V3.1.2 ocean DA (A stage), as ESM4.1 coupler_main 421-426 (hcjung block, ocean part)
+#ifdef USE_PDAF_ocn
+  use mod_init_parallel_pdaf,  only: init_parallel_pdaf_ocn
+  use mod_model,               only: num_cpld_calls_pdaf, dt_cpld_pdaf
+#endif
+
   implicit none
   private
 
@@ -647,6 +653,14 @@ contains
       endif
     endif
 
+! wjj: added (2026-10-15), PDAF communicators (A stage), place as ESM4.1 coupler_main 1529-1538 (after the
+!   affinity block, before the init clocks and all model inits). Called on ALL PEs: it splits MPI_COMM_WORLD.
+!   4.1 first set the current pelist to Ocean%pelist on ocean PEs; not done here because the V3 routine
+!   uses MPI_COMM_WORLD and the world rank only (mpp pe) and does not depend on the current pelist.
+#ifdef USE_PDAF_ocn
+    call init_parallel_pdaf_ocn(0, 1, ensemble_size, ensemble_id, Ocean%pelist, Ocean%is_ocean_pe)
+#endif
+
     !> The pelists need to be set before initializing the clocks
     call coupler_set_clock_ids(coupler_clocks, Atm, Land, Ice, Ocean, ensemble_pelist, &
                                slow_ice_ocean_pelist, ensemble_id)
@@ -844,6 +858,13 @@ contains
 
     num_cpld_calls  = Run_length      / Time_step_cpld
     num_atmos_calls = Time_step_cpld  / Time_step_atmos
+
+! wjj: added (2026-10-15), as ESM4.1 coupler_main 1759-1762; used by MOM init (step_final_ocn), so set
+!   before ocean_model_init
+#ifdef USE_PDAF_ocn
+    num_cpld_calls_pdaf = num_cpld_calls
+    dt_cpld_pdaf = dt_cpld
+#endif
 
 !-----------------------------------------------------------------------
 !------------------- some error checks ---------------------------------
