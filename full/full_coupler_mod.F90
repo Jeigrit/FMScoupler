@@ -89,7 +89,7 @@ module full_coupler_mod
 
   use iso_fortran_env
 
-! wjj: added (2026-10-15), PDAF V3.1.2 ocean DA (A stage), as ESM4.1 coupler_main 421-426 (hcjung block, ocean part)
+! wjj: added (2026-10-15), PDAF V3.1.3 ocean DA (A stage), as ESM4.1 coupler_main 421-426 (hcjung block, ocean part)
 #ifdef USE_PDAF_ocn
   use mod_init_parallel_pdaf,  only: init_parallel_pdaf_ocn
   use mod_model,               only: num_cpld_calls_pdaf, dt_cpld_pdaf
